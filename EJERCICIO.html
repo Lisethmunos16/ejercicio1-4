@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Desarrollo con Test</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); width: 450px; }
+        select, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #ddd; font-size: 14px; }
+        .btn-run { background: #4f46e5; color: white; border: none; cursor: pointer; }
+        .btn-test { background: #10b981; color: white; border: none; cursor: pointer; font-weight: bold; }
+        #pantalla { background: #1e293b; color: #38bdf8; padding: 15px; border-radius: 8px; min-height: 120px; margin-top: 10px; white-space: pre-line; font-family: monospace; border: 1px solid #334155; }
+        .test-pass { color: #10b981; font-weight: bold; }
+        .test-fail { color: #ef4444; font-weight: bold; }
+        hr { border: 0; border-top: 1px solid #334155; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Sistema de Desarrollo</h2>
+    <label>Selecciona Ejercicio:</label>
+    <select id="menu">
+        <option value="1">1. Números 1-10</option>
+        <option value="2">2. Sumar 1-100</option>
+        <option value="3">3. Pares 1-20</option>
+        <option value="4">4. Tabla del 5</option>
+    </select>
+
+    <button class="btn-run" id="btnEjecutar">▶ Ejecutar Selección</button>
+    <button class="btn-test" id="btnTest">🧪 Correr Testing Unitario</button>
+
+    <div id="pantalla">Esperando acción...</div>
+</div>
+
+<script type="module">
+    import * as app from './EJERCICIO.js';
+
+    const pantalla = document.getElementById('pantalla');
+    const menu = document.getElementById('menu');
+
+    // --- LÓGICA DE EJECUCIÓN (Visualización) ---
+    document.getElementById('btnEjecutar').addEventListener('click', () => {
+        const opcion = menu.value;
+        let res = "";
+        if(opcion === "1") res = "Resultado: " + app.mostrarnumeros().join(", ");
+        if(opcion === "2") res = "Resultado: " + app.sumarNumeros();
+        if(opcion === "3") res = "Resultado: " + app.mostrarPares().join(", ");
+        if(opcion === "4") res = "Resultado: " + app.tablaMultiplicar().map(n => `5 x ? = ${n}`).join("\n");
+        pantalla.innerHTML = res;
+    });
+
+    // --- LÓGICA DE TESTING (Aprobados / No Aprobados) ---
+    document.getElementById('btnTest').addEventListener('click', () => {
+        const opcion = menu.value;
+        let aprobados = 0;
+        let fallidos = 0;
+        let reporte = `<b>Iniciando Test del Ejercicio ${opcion}...</b>\n\n`;
+
+        if (opcion === "1") {
+            const datos = app.mostrarnumeros();
+            // Test: ¿Tiene 10 números y empieza en 1?
+            if (datos.length === 10 && datos[0] === 1 && datos[9] === 10) {
+                aprobados++;
+                reporte += "<span class='test-pass'>✅ Test Conteo: PASSED</span>\n";
+            } else {
+                fallidos++;
+                reporte += "<span class='test-fail'>❌ Test Conteo: FAILED</span>\n";
+            }
+        } 
+        
+        else if (opcion === "2") {
+            // Test: ¿La suma es exactamente 5050?
+            if (app.sumarNumeros() === 5050) {
+                aprobados++;
+                reporte += "<span class='test-pass'>✅ Test Suma: PASSED</span>\n";
+            } else {
+                fallidos++;
+                reporte += "<span class='test-fail'>❌ Test Suma: FAILED</span>\n";
+            }
+        } 
+        
+        else if (opcion === "3") {
+            const pares = app.mostrarPares();
+            // Test: ¿Todos son pares y termina en 20?
+            const esValido = pares.every(n => n % 2 === 0) && pares.includes(20);
+            if (esValido) {
+                aprobados++;
+                reporte += "<span class='test-pass'>✅ Test Lógica Pares: PASSED</span>\n";
+            } else {
+                fallidos++;
+                reporte += "<span class='test-fail'>❌ Test Lógica Pares: FAILED</span>\n";
+            }
+        } 
+        
+        else if (opcion === "4") {
+            const tabla = app.tablaMultiplicar();
+            // Test: ¿El primer valor es 5 y el último 50?
+            if (tabla[0] === 5 && tabla[9] === 50 && tabla.length === 10) {
+                aprobados++;
+                reporte += "<span class='test-pass'>✅ Test Tabla del 5: PASSED</span>\n";
+            } else {
+                fallidos++;
+                reporte += "<span class='test-fail'>❌ Test Tabla del 5: FAILED</span>\n";
+            }
+        }
+
+        // Resumen final de aprobados y no aprobados
+        reporte += `
+<hr>
+<b>RESUMEN:</b>
+<span class='test-pass'>Aprobados: ${aprobados}</span>
+<span class='test-fail'>No Aprobados: ${fallidos}</span>
+<hr>`;
+
+        pantalla.innerHTML = reporte;
+    });
+</script>
+
+</body>
+</html>
